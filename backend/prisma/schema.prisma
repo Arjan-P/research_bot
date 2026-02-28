@@ -1,0 +1,54 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ResearchJob has many Findings, one FinalReport
+
+model ResearchJob {
+  id            String   @id @default(cuid())
+  query         String
+  status        String
+  progressStage String?
+
+  findings      Finding[]
+  finalReport   FinalReport?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Finding {
+  id         String   @id @default(cuid())
+  jobId      String
+  job        ResearchJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  question   String
+  summary    String
+  sources    Json
+  verified   Boolean  @default(false)
+  confidence Float?
+
+  createdAt  DateTime @default(now())
+}
+
+model FinalReport {
+  id             String   @id @default(cuid())
+  jobId          String   @unique
+  job            ResearchJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  content        String
+  structuredJson Json
+
+  createdAt      DateTime @default(now())
+}

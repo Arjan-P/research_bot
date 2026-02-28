@@ -1,0 +1,2 @@
+#! /bin/bash
+sudo docker exec -it research_bot-db-1 psql -U postgres -d research_db
